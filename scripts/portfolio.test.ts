@@ -14,6 +14,7 @@ import { formatYi } from '../src/lib/format';
 import { parseInstitutional } from '../src/lib/institutional';
 import { latestSessionCloses, parseTwseDailyBars } from '../src/lib/priceHistory';
 import { isFuturesSession } from '../src/lib/time';
+import { betaFromCloses } from '../src/lib/beta';
 import { monthlyPnl } from '../src/lib/monthlyPnl';
 import { preferQuote } from '../src/lib/quoteTime';
 import { layoutTreemap } from '../src/lib/treemap';
@@ -517,5 +518,25 @@ const older = { symbol: '2330', name: '台積電', price: 100, previousClose: 10
 const newer = { ...older, price: 101, time: '13:00:02', volume: null as number | null };
 assert(preferQuote(older, newer).price === 101 && preferQuote(older, newer).volume === 10, 'a newer quote replaces the price and keeps volume');
 assert(preferQuote(newer, older).price === 101, 'an older quote does not replace a newer price');
+const marketDays = [
+  { date: '2026-01-01', close: 100 },
+  { date: '2026-01-02', close: 110 },
+  { date: '2026-01-03', close: 110 },
+];
+const matched = [
+  { date: '2026-01-01', close: 200 },
+  { date: '2026-01-02', close: 220 },
+  { date: '2026-01-03', close: 220 },
+];
+const doubled = [
+  { date: '2026-01-01', close: 50 },
+  { date: '2026-01-02', close: 60 },
+  { date: '2026-01-03', close: 60 },
+];
+const same = betaFromCloses(matched, marketDays, 2);
+const twice = betaFromCloses(doubled, marketDays, 2);
+assert(same != null && Math.abs(same.beta - 1) < 0.001 && same.days === 2, 'identical daily moves have beta 1');
+assert(twice != null && Math.abs(twice.beta - 2) < 0.001, 'moves twice the market have beta 2');
+assert(betaFromCloses(matched, marketDays, 60) == null, 'a short history does not invent a beta');
 
 console.log('portfolio checks passed');

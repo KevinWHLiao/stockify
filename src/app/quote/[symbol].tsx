@@ -10,6 +10,7 @@ import { formatInt, formatMove, formatQuotePrice, formatVolume, marketLabel } fr
 import { fetchEtfConstituents } from '../../services/etf';
 import { fetchQuotes } from '../../services/quotes';
 import type { Quote } from '../../types';
+import { BetaCard } from '../../components/BetaCard';
 import { InstitutionalBoard } from '../../components/InstitutionalBoard';
 import { QuoteTrend } from '../../components/QuoteTrend';
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -103,6 +104,8 @@ export default function QuoteScreen() {
           {!isIndex && market !== 'us' ? <Stat label="成交量" value={formatVolume(quote?.volume)} /> : null}
           <Stat label="市場" value={market === 'us' ? '美股・美元' : marketLabel(market)} />
         </View>
+
+        {code && !isIndex ? <BetaCard symbol={code} market={market} /> : null}
 
         {isEtf ? (
           <View style={basket}>
