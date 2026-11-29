@@ -15,6 +15,7 @@ import { parseInstitutional } from '../src/lib/institutional';
 import { latestSessionCloses, parseTwseDailyBars } from '../src/lib/priceHistory';
 import { isFuturesSession } from '../src/lib/time';
 import { betaFromCloses, closePoint } from '../src/lib/beta';
+import { latestPer, latestStatement, parseCnyesTarget, trailingEps } from '../src/lib/fundamentals';
 import { monthlyPnl } from '../src/lib/monthlyPnl';
 import { preferQuote } from '../src/lib/quoteTime';
 import { layoutTreemap } from '../src/lib/treemap';
@@ -540,5 +541,19 @@ assert(twice != null && Math.abs(twice.beta - 2) < 0.001, 'moves twice the marke
 assert(betaFromCloses(matched, marketDays, 60) == null, 'a short history does not invent a beta');
 assert(closePoint({ date: '2025-11-03', Close: 304.86, Adj_Close: 301.67 })?.close === 301.67, 'US beta uses the adjusted close');
 assert(closePoint({ date: '2025-11-03', close: 1510 })?.close === 1510, 'Taiwan beta uses the daily close');
+const statements = [
+  { date: '2026-03-31', type: 'EPS', value: 22.08 },
+  { date: '2026-06-30', type: 'EPS', value: 27.25 },
+  { date: '2026-09-30', type: 'EPS', value: 29.43 },
+  { date: '2025-12-31', type: 'EPS', value: 19.51 },
+  { date: '2026-09-30', type: 'IncomeAfterTaxes', value: 763_340_827_000 },
+];
+assert(latestStatement(statements, 'EPS')?.value === 29.43, 'the newest quarter supplies EPS');
+assert(Math.abs((trailingEps(statements)?.value ?? 0) - 98.27) < 0.001, 'four quarters add up to the trailing EPS');
+assert(latestStatement(statements, 'IncomeAfterTaxes')?.value === 763_340_827_000, 'net income comes from the same statements');
+assert(latestPer([{ date: '2026-11-20', per: 0 }, { date: '2026-11-27', per: 26.2 }])?.per === 26.2, 'a zero price-earnings ratio is left blank');
+const target = parseCnyesTarget('{"targetValuation":{"feMean":3444.22,"feLow":2700,"feHigh":5000,"numEst":32,"rateDate":"2026-11-11","currency":"TWD"},"next":1}');
+assert(target?.mean === 3444.22 && target.estimates === 32 && target.low === 2700, 'the published average target price is read from the page');
+assert(parseCnyesTarget('no target') == null, 'a page without a target stays blank');
 
 console.log('portfolio checks passed');

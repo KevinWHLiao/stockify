@@ -11,6 +11,7 @@ import { fetchEtfConstituents } from '../../services/etf';
 import { fetchQuotes } from '../../services/quotes';
 import type { Quote } from '../../types';
 import { BetaCard } from '../../components/BetaCard';
+import { FundamentalsCard } from '../../components/FundamentalsCard';
 import { InstitutionalBoard } from '../../components/InstitutionalBoard';
 import { QuoteTrend } from '../../components/QuoteTrend';
 import { ScreenHeader } from '../../components/ScreenHeader';
@@ -107,6 +108,7 @@ export default function QuoteScreen() {
         </View>
 
         {code && !isIndex ? <BetaCard symbol={code} market={market} /> : null}
+        {code && !isIndex ? <FundamentalsCard symbol={code} market={market} /> : null}
 
         {isEtf ? (
           <View style={basket}>
