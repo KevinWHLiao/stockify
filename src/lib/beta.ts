@@ -3,6 +3,16 @@ export interface ClosePoint {
   close: number;
 }
 
+export function closePoint(row: unknown): ClosePoint | null {
+  if (!row || typeof row !== 'object') return null;
+  const record = row as Record<string, unknown>;
+  const date = typeof record.date === 'string' ? record.date.slice(0, 10) : '';
+  const raw = record.Adj_Close ?? record.Close ?? record.close;
+  const close = typeof raw === 'number' ? raw : Number(raw);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(close) || close <= 0) return null;
+  return { date, close };
+}
+
 export interface BetaValue {
   beta: number;
   days: number;

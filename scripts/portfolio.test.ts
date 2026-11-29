@@ -14,7 +14,7 @@ import { formatYi } from '../src/lib/format';
 import { parseInstitutional } from '../src/lib/institutional';
 import { latestSessionCloses, parseTwseDailyBars } from '../src/lib/priceHistory';
 import { isFuturesSession } from '../src/lib/time';
-import { betaFromCloses } from '../src/lib/beta';
+import { betaFromCloses, closePoint } from '../src/lib/beta';
 import { monthlyPnl } from '../src/lib/monthlyPnl';
 import { preferQuote } from '../src/lib/quoteTime';
 import { layoutTreemap } from '../src/lib/treemap';
@@ -538,5 +538,7 @@ const twice = betaFromCloses(doubled, marketDays, 2);
 assert(same != null && Math.abs(same.beta - 1) < 0.001 && same.days === 2, 'identical daily moves have beta 1');
 assert(twice != null && Math.abs(twice.beta - 2) < 0.001, 'moves twice the market have beta 2');
 assert(betaFromCloses(matched, marketDays, 60) == null, 'a short history does not invent a beta');
+assert(closePoint({ date: '2025-11-03', Close: 304.86, Adj_Close: 301.67 })?.close === 301.67, 'US beta uses the adjusted close');
+assert(closePoint({ date: '2025-11-03', close: 1510 })?.close === 1510, 'Taiwan beta uses the daily close');
 
 console.log('portfolio checks passed');

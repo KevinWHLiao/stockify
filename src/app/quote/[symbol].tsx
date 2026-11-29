@@ -35,7 +35,8 @@ export default function QuoteScreen() {
   const known = code ? findSymbol(code) : undefined;
   const watched = watchlist.find((item) => item.symbol === code);
   const name = quote?.name || indexMeta?.name || known?.name || code || '行情';
-  const market = quote?.market ?? watched?.market ?? indexMeta?.market ?? known?.market ?? 'tse';
+  const letterTicker = Boolean(code && /^[A-Za-z]{1,5}$/.test(code) && code.toLowerCase() !== 'txf');
+  const market = quote?.market ?? watched?.market ?? indexMeta?.market ?? known?.market ?? (letterTicker ? 'us' : 'tse');
   const tone = pnlColor(quote?.change);
   const isIndex = Boolean(indexMeta) || Boolean(code && /^[to]\d+$/i.test(code));
   const isEtf = !isIndex && inferAssetType(code || '', name) === 'etf';

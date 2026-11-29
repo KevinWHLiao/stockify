@@ -1,4 +1,4 @@
-import { betaFromCloses, type ClosePoint } from '../lib/beta';
+import { betaFromCloses, closePoint, type ClosePoint } from '../lib/beta';
 import { todayTaipei } from '../lib/time';
 import type { Market } from '../types';
 
@@ -21,12 +21,8 @@ function parseCloses(data: unknown): ClosePoint[] {
   const rows = (data as { data?: unknown })?.data;
   if (!Array.isArray(rows)) return [];
   return rows.flatMap((row) => {
-    if (!row || typeof row !== 'object') return [];
-    const record = row as { date?: unknown; close?: unknown };
-    const date = typeof record.date === 'string' ? record.date : '';
-    const close = typeof record.close === 'number' ? record.close : Number(record.close);
-    if (!date || !Number.isFinite(close) || close <= 0) return [];
-    return [{ date, close }];
+    const point = closePoint(row);
+    return point ? [point] : [];
   });
 }
 
@@ -55,8 +51,13 @@ async function loadSeries(dataset: string, id: string) {
   return task;
 }
 
+function usesUsBenchmark(symbol: string, market: Market) {
+  if (market === 'us') return true;
+  return /^[A-Za-z]{1,5}$/.test(symbol) && symbol.toLowerCase() !== 'txf';
+}
+
 export async function fetchBeta(symbol: string, market: Market): Promise<BetaQuote | null> {
-  const us = market === 'us';
+  const us = usesUsBenchmark(symbol, market);
   const dataset = us ? 'USStockPrice' : 'TaiwanStockPrice';
   const benchmarkId = us ? '^GSPC' : 'TAIEX';
   try {
