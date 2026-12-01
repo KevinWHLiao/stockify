@@ -13,6 +13,7 @@ import type { Quote } from '../../types';
 import { BetaCard } from '../../components/BetaCard';
 import { FundamentalsCard } from '../../components/FundamentalsCard';
 import { InstitutionalBoard } from '../../components/InstitutionalBoard';
+import { MovingAverageCard } from '../../components/MovingAverageCard';
 import { QuoteTrend } from '../../components/QuoteTrend';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { T } from '../../components/Text';
@@ -107,6 +108,7 @@ export default function QuoteScreen() {
           <Stat label="市場" value={market === 'us' ? '美股・美元' : marketLabel(market)} />
         </View>
 
+        {code && !isIndex ? <MovingAverageCard symbol={code} market={market} price={quote?.price ?? null} /> : null}
         {code && !isIndex ? <BetaCard symbol={code} market={market} /> : null}
         {code && !isIndex ? <FundamentalsCard symbol={code} market={market} /> : null}
 

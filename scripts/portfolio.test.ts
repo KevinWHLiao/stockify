@@ -16,6 +16,7 @@ import { latestSessionCloses, parseTwseDailyBars } from '../src/lib/priceHistory
 import { isFuturesSession } from '../src/lib/time';
 import { betaFromCloses, closePoint } from '../src/lib/beta';
 import { latestPer, latestStatement, parseCnyesTarget, trailingEps } from '../src/lib/fundamentals';
+import { movingAverages } from '../src/lib/movingAverage';
 import { monthlyPnl } from '../src/lib/monthlyPnl';
 import { preferQuote } from '../src/lib/quoteTime';
 import { layoutTreemap } from '../src/lib/treemap';
@@ -555,5 +556,10 @@ assert(latestPer([{ date: '2026-11-20', per: 0 }, { date: '2026-11-27', per: 26.
 const target = parseCnyesTarget('{"targetValuation":{"feMean":3444.22,"feLow":2700,"feHigh":5000,"numEst":32,"rateDate":"2026-11-11","currency":"TWD"},"next":1}');
 assert(target?.mean === 3444.22 && target.estimates === 32 && target.low === 2700, 'the published average target price is read from the page');
 assert(parseCnyesTarget('no target') == null, 'a page without a target stays blank');
+const closes = Array.from({ length: 240 }, (_value, index) => 100 + index * 0.1);
+const averages = movingAverages(closes);
+assert(averages.month != null && averages.quarter != null && averages.year != null, '240 closes fill month, quarter and year lines');
+assert(Math.abs((averages.year ?? 0) - closes.slice(-240).reduce((sum, close) => sum + close, 0) / 240) < 0.0001, 'the year line averages the last 240 closes');
+assert(movingAverages(closes.slice(0, 19)).month == null, 'fewer than 20 closes leave the month line blank');
 
 console.log('portfolio checks passed');

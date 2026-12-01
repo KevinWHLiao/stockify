@@ -56,6 +56,16 @@ function usesUsBenchmark(symbol: string, market: Market) {
   return /^[A-Za-z]{1,5}$/.test(symbol) && symbol.toLowerCase() !== 'txf';
 }
 
+export async function fetchStockCloses(symbol: string, market: Market): Promise<ClosePoint[]> {
+  const us = usesUsBenchmark(symbol, market);
+  const dataset = us ? 'USStockPrice' : 'TaiwanStockPrice';
+  try {
+    return await loadSeries(dataset, symbol.toUpperCase());
+  } catch {
+    return [];
+  }
+}
+
 export async function fetchBeta(symbol: string, market: Market): Promise<BetaQuote | null> {
   const us = usesUsBenchmark(symbol, market);
   const dataset = us ? 'USStockPrice' : 'TaiwanStockPrice';
